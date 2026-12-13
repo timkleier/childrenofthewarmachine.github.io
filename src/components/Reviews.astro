@@ -12,7 +12,7 @@ import Stars from './Stars.astro';
         <Stars value={rating.value} />
         <span>
           {rating.value} out of 5 &middot;
-          <a href={tricklighter.buyUrl} target="_blank" rel="noopener">{rating.count} ratings on {rating.source}</a>
+          <a href={tricklighter.buyUrl} target="_blank" rel="noopener" data-umami-event="buy-click" data-umami-event-location="reviews-rating">{rating.count} ratings on {rating.source}</a>
         </span>
       </p>
     </header>

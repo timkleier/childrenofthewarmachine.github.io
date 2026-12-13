@@ -31,7 +31,7 @@ import Stars from './Stars.astro';
       <h1 class="hero__title">{tricklighter.title}</h1>
       <p class="hero__author">{series.author}</p>
       <div class="hero__actions" data-hero-cta>
-        <a class="button" href={tricklighter.buyUrl} target="_blank" rel="noopener">
+        <a class="button" href={tricklighter.buyUrl} target="_blank" rel="noopener" data-umami-event="buy-click" data-umami-event-location="hero">
           Get the book <ArrowIcon />
         </a>
       </div>

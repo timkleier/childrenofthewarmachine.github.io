@@ -6,14 +6,14 @@ import ArrowIcon from './ArrowIcon.astro';
 
 <aside class="buy-bar" aria-label="Get the book" data-buy-bar>
   <div class="buy-bar__inner">
-    <a class="buy-bar__book" href={tricklighter.buyUrl} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+    <a class="buy-bar__book" href={tricklighter.buyUrl} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-umami-event="buy-click" data-umami-event-location="buy-bar-cover">
       <Image src={tricklighter.cover} alt="" width={64} densities={[1, 2]} class="buy-bar__thumb" />
     </a>
     <p class="buy-bar__text">
       <span class="buy-bar__title">{tricklighter.title}</span>
       <span class="buy-bar__meta">{series.name} &middot; Book One</span>
     </p>
-    <a class="button buy-bar__button" href={tricklighter.buyUrl} target="_blank" rel="noopener">
+    <a class="button buy-bar__button" href={tricklighter.buyUrl} target="_blank" rel="noopener" data-umami-event="buy-click" data-umami-event-location="buy-bar">
       <span class="buy-bar__label-long">Buy on Amazon</span>
       <span class="buy-bar__label-short">Buy</span>
       <ArrowIcon />

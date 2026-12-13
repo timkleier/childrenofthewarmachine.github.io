@@ -100,8 +100,8 @@ const year = new Date().getFullYear();
   </main>
   <footer class="site-footer">
     <nav aria-label="Find the book">
-      <a href={tricklighter.buyUrl} target="_blank" rel="noopener">Amazon</a>
-      <a href={tricklighter.goodreadsUrl} target="_blank" rel="noopener">Goodreads</a>
+      <a href={tricklighter.buyUrl} target="_blank" rel="noopener" data-umami-event="buy-click" data-umami-event-location="footer">Amazon</a>
+      <a href={tricklighter.goodreadsUrl} target="_blank" rel="noopener" data-umami-event="goodreads-click" data-umami-event-location="footer">Goodreads</a>
     </nav>
     <p>&copy; {year} {series.author} &middot; {series.name}</p>
   </footer>

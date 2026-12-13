@@ -94,6 +94,18 @@ const ogImage = new URL(image, Astro.site);
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
+    {
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="a0615fdf-4bd3-4405-bfa5-2a23d0d79901"
+          data-domains="childrenofthewarmachine.com"
+        />
+      )
+    }
+
     <!-- Enables reveal animations only when JS runs, so content is never hidden without it. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>

@@ -31,6 +31,7 @@ This site exists to help readers find and buy the books, so search visibility co
 - **Don't mark up third-party ratings or reviews** (Amazon, Goodreads) as `AggregateRating` or `Review`. Google's guidelines forbid it and it can trigger a manual action. Showing them on the page is fine.
 - **Images** use `astro:assets` (`<Image>` or `<Picture>`) with descriptive `alt` text, and explicit sizes to avoid layout shift. The above-the-fold hero image stays `loading="eager"` with `fetchpriority="high"`.
 - **Performance is SEO.** Keep the site static. Don't add client frameworks or third-party scripts without a strong reason. Watch Core Web Vitals (LCP, CLS, INP).
+- **Analytics** is Umami (cookieless, no consent banner), loaded in `BaseLayout` in production only. Every outbound "buy" link carries `data-umami-event="buy-click"` and a `data-umami-event-location`, so new ones must too. Don't add heavier trackers such as GA4.
 - **Social previews:** keep `public/og-image.jpg` at 1200×630. New pages can pass their own `image`.
 - **Crawling:** `@astrojs/sitemap` builds the sitemap automatically, and `public/robots.txt` points to it. Pages that shouldn't be indexed pass `noindex` to `BaseLayout`.
 - **Content:** real, useful text beats keyword stuffing. Use the book's genre terms naturally (YA, military space opera, science fiction).
