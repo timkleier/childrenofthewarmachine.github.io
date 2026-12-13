@@ -30,15 +30,10 @@ import Stars from './Stars.astro';
       <p class="eyebrow hero__series">{series.name} &middot; Book One</p>
       <h1 class="hero__title">{tricklighter.title}</h1>
       <p class="hero__author">{series.author}</p>
-      <p class="hero__tagline">
-        {tricklighter.tagline[0]}<br />
-        {tricklighter.tagline[1]}
-      </p>
       <div class="hero__actions" data-hero-cta>
         <a class="button" href={tricklighter.buyUrl} target="_blank" rel="noopener">
           Get the book <ArrowIcon />
         </a>
-        <a class="button button--ghost" href="#story">Read the story</a>
       </div>
       <p class="hero__rating">
         <Stars value={rating.value} />
@@ -201,23 +196,12 @@ import Stars from './Stars.astro';
     animation-delay: 0.45s;
   }
 
-  .hero__tagline {
-    max-width: 30rem;
-    margin: 2rem 0 0;
-    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
-    font-style: italic;
-    line-height: 1.5;
-    color: var(--ink-soft);
-    text-wrap: balance;
-    animation-delay: 0.6s;
-  }
-
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.85rem;
-    margin-top: 2.25rem;
-    animation-delay: 0.75s;
+    margin-top: 2.5rem;
+    animation-delay: 0.6s;
   }
 
   .hero__rating {
@@ -230,7 +214,7 @@ import Stars from './Stars.astro';
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
-    animation-delay: 0.9s;
+    animation-delay: 0.75s;
   }
 
   /* ---- Book ---- */
@@ -317,10 +301,6 @@ import Stars from './Stars.astro';
     .hero__copy {
       display: grid;
       justify-items: center;
-    }
-
-    .hero__tagline {
-      margin-top: 1.5rem;
     }
 
     .hero__actions,

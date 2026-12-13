@@ -175,16 +175,6 @@ a {
   transform: translateX(3px);
 }
 
-.button--ghost {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.button--ghost:hover {
-  box-shadow: inset 0 0 0 1px var(--violet);
-}
-
 /* ---------- Reveal animation ---------- */
 
 .js [data-reveal] {
