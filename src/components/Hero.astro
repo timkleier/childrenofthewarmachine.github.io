@@ -1,0 +1,415 @@
+---
+import { Picture } from 'astro:assets';
+import { series, tricklighter, rating } from '../data/books';
+import ArrowIcon from './ArrowIcon.astro';
+import Stars from './Stars.astro';
+---
+
+<header class="hero" data-hero>
+  <!--
+    Art layers. The backdrop is the cover art; scroll progress is exposed as
+    --hero-progress (0 → 1) so separate moon layers can be added here later and
+    driven by the same variable.
+  -->
+  <div class="hero__art" aria-hidden="true">
+    <Picture
+      src={tricklighter.cover}
+      alt=""
+      widths={[640, 1000]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      loading="eager"
+      class="hero__backdrop"
+    />
+    <div class="hero__starfield"></div>
+    <div class="hero__shade"></div>
+  </div>
+
+  <div class="hero__inner container">
+    <div class="hero__copy">
+      <p class="eyebrow hero__series">{series.name} &middot; Book One</p>
+      <h1 class="hero__title">{tricklighter.title}</h1>
+      <p class="hero__author">{series.author}</p>
+      <p class="hero__tagline">
+        {tricklighter.tagline[0]}<br />
+        {tricklighter.tagline[1]}
+      </p>
+      <div class="hero__actions" data-hero-cta>
+        <a class="button" href={tricklighter.buyUrl} target="_blank" rel="noopener">
+          Get the book <ArrowIcon />
+        </a>
+        <a class="button button--ghost" href="#story">Read the story</a>
+      </div>
+      <p class="hero__rating">
+        <Stars value={rating.value} />
+        <span>{rating.value} out of 5 on {rating.source}</span>
+      </p>
+    </div>
+
+    <div class="hero__book">
+      <div class="hero__book-glow" aria-hidden="true"></div>
+      <Picture
+        src={tricklighter.cover}
+        alt={`${tricklighter.title}: ${series.name}, Book One, by ${series.author}. Cover art of a white-haired young warrior raising a sword beneath twin moons.`}
+        widths={[320, 480, 640, 960]}
+        sizes="(min-width: 900px) 28rem, 62vw"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+        class="hero__cover"
+      />
+    </div>
+  </div>
+
+  <a class="hero__scroll" href="#story" aria-label="Scroll to the story">
+    <span></span>
+  </a>
+</header>
+
+<script>
+  // Expose hero scroll progress (0 at top, 1 once scrolled past) as a CSS variable.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (hero && !reduceMotion.matches) {
+    let ticking = false;
+    const update = () => {
+      const progress = Math.min(Math.max(window.scrollY / hero.offsetHeight, 0), 1);
+      hero.style.setProperty('--hero-progress', progress.toFixed(4));
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
+
+<style>
+  .hero {
+    --hero-progress: 0;
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: clamp(4rem, 10vh, 7rem) clamp(5rem, 12vh, 8rem);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* ---- Art ---- */
+
+  .hero__art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero__art :global(.hero__backdrop) {
+    position: absolute;
+    inset: -4% 0 0;
+    width: 100%;
+    height: 108%;
+    object-fit: cover;
+    object-position: center top;
+    opacity: 0.5;
+    filter: saturate(1.1) blur(1px);
+    transform: translate3d(0, calc(var(--hero-progress) * 12%), 0)
+      scale(calc(1.06 + var(--hero-progress) * 0.06));
+    animation: backdrop-in 2.4s var(--ease-out) backwards;
+    will-change: transform;
+  }
+
+  .hero__starfield {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 14%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 64% 38%, #e6d8ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 32% 68%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 62%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 46% 12%, #ffe2cf 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 84%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 56% 88%, #e6d8ff 50%, transparent 51%);
+    opacity: 0.7;
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 70% 45%, transparent 0%, rgb(7 10 26 / 0.55) 70%),
+      linear-gradient(90deg, rgb(7 10 26 / 0.92) 0%, rgb(7 10 26 / 0.55) 45%, rgb(7 10 26 / 0.2) 100%),
+      linear-gradient(180deg, transparent 55%, var(--bg) 100%);
+  }
+
+  /* ---- Layout ---- */
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .hero__copy {
+    container-type: inline-size;
+  }
+
+  .hero__copy > * {
+    animation: rise 1.2s var(--ease-out) backwards;
+  }
+
+  .hero__series {
+    animation-delay: 0.15s;
+  }
+
+  .hero__title {
+    margin: 1.1rem 0 0;
+    font-family: var(--font-display);
+    font-size: min(6.75rem, 12.6cqi);
+    font-weight: 200;
+    line-height: 0.95;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fff 30%, #d9c8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 60px rgb(184 146 255 / 0.25);
+    animation-delay: 0.3s;
+  }
+
+  .hero__author {
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem);
+    font-weight: 300;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    animation-delay: 0.45s;
+  }
+
+  .hero__tagline {
+    max-width: 30rem;
+    margin: 2rem 0 0;
+    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    text-wrap: balance;
+    animation-delay: 0.6s;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2.25rem;
+    animation-delay: 0.75s;
+  }
+
+  .hero__rating {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0 0;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    animation-delay: 0.9s;
+  }
+
+  /* ---- Book ---- */
+
+  .hero__book {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 28rem);
+    perspective: 1600px;
+    transform: translate3d(0, calc(var(--hero-progress) * -60px), 0);
+  }
+
+  .hero__book :global(.hero__cover) {
+    position: relative;
+    width: 100%;
+    border-radius: 3px 6px 6px 3px;
+    box-shadow:
+      inset 4px 0 8px rgb(255 255 255 / 0.12),
+      0 2px 0 rgb(255 255 255 / 0.06),
+      0 40px 80px -20px rgb(0 0 0 / 0.85),
+      0 0 0 1px rgb(255 255 255 / 0.05);
+    transform: rotateY(-10deg) rotateX(2deg);
+    transform-origin: left center;
+    transition: transform 0.9s var(--ease-out);
+    animation: book-in 1.6s var(--ease-out) 0.2s backwards;
+  }
+
+  .hero__book:hover :global(.hero__cover) {
+    transform: rotateY(-3deg) rotateX(0deg);
+  }
+
+  .hero__book-glow {
+    position: absolute;
+    inset: 8% -6% -4%;
+    background: radial-gradient(closest-side, rgb(215 123 255 / 0.45), rgb(120 90 255 / 0.15) 60%, transparent);
+    filter: blur(30px);
+    animation: glow 7s ease-in-out infinite alternate;
+  }
+
+  /* ---- Scroll cue ---- */
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1.5rem, 4vh, 2.5rem);
+    display: grid;
+    place-items: start center;
+    width: 1.6rem;
+    height: 2.6rem;
+    padding-top: 0.45rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(236 233 247 / 0.35);
+    transform: translateX(-50%);
+    opacity: calc(1 - var(--hero-progress) * 4);
+    animation: fade 1s ease 1.4s backwards;
+  }
+
+  .hero__scroll span {
+    width: 3px;
+    height: 0.5rem;
+    border-radius: 3px;
+    background: var(--ink);
+    animation: scroll-cue 2s ease-in-out infinite;
+  }
+
+  /* ---- Responsive ---- */
+
+  @media (max-width: 899px) {
+    .hero {
+      align-items: start;
+      padding-top: clamp(2.5rem, 7vh, 4rem);
+    }
+
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      text-align: center;
+    }
+
+    .hero__book {
+      order: -1;
+      width: min(62vw, 18rem);
+    }
+
+    .hero__copy {
+      display: grid;
+      justify-items: center;
+    }
+
+    .hero__tagline {
+      margin-top: 1.5rem;
+    }
+
+    .hero__actions,
+    .hero__rating {
+      justify-content: center;
+    }
+
+    .hero__shade {
+      background:
+        linear-gradient(180deg, rgb(7 10 26 / 0.35) 0%, rgb(7 10 26 / 0.8) 45%, var(--bg) 75%);
+    }
+
+    .hero__scroll {
+      display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .hero__series {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-wrap: balance;
+    }
+
+    .hero__author {
+      letter-spacing: 0.35em;
+    }
+
+    .hero__actions {
+      width: 100%;
+    }
+
+    .hero__actions .button {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* ---- Keyframes ---- */
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  @keyframes book-in {
+    from {
+      opacity: 0;
+      transform: rotateY(-24deg) rotateX(4deg) translateY(40px);
+    }
+  }
+
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes glow {
+    to {
+      opacity: 0.6;
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes twinkle {
+    to {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes scroll-cue {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(0.9rem);
+      opacity: 0;
+    }
+  }
+</style>

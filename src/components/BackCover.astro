@@ -1,0 +1,218 @@
+---
+import { tricklighter } from '../data/books';
+
+const published = new Date(`${tricklighter.published}T12:00:00Z`).toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<section class="section back-cover" id="story" aria-labelledby="story-title">
+  <div class="container">
+    <header class="back-cover__header" data-reveal>
+      <p class="eyebrow">From the back cover</p>
+      <h2 class="section-title" id="story-title">The weapon and her handler</h2>
+    </header>
+
+    <blockquote class="back-cover__lead" data-reveal>
+      {tricklighter.tagline.map((line) => <p>{line}</p>)}
+    </blockquote>
+
+    <div class="characters">
+      {
+        tricklighter.characters.map((character, i) => (
+          <article class="character" data-reveal style={`--reveal-delay: ${i * 0.15}s`}>
+            <ul class="character__epithets" aria-label={`${character.name}:`}>
+              {character.epithets.map((epithet) => (
+                <li>{epithet}</li>
+              ))}
+            </ul>
+            <h3 class="character__name">{character.name}</h3>
+            <p>{character.body}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="back-cover__story">
+      {tricklighter.story.map((paragraph) => <p data-reveal>{paragraph}</p>)}
+    </div>
+
+    <dl class="facts" data-reveal>
+      <div>
+        <dt>Genre</dt>
+        <dd>{tricklighter.genre}</dd>
+      </div>
+      <div>
+        <dt>Length</dt>
+        <dd>{tricklighter.pages} pages</dd>
+      </div>
+      <div>
+        <dt>Published</dt>
+        <dd>{published}</dd>
+      </div>
+      <div>
+        <dt>Publisher</dt>
+        <dd>{tricklighter.publisher}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .back-cover {
+    background:
+      radial-gradient(ellipse 60% 40% at 85% 10%, rgb(184 146 255 / 0.08), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 10% 70%, rgb(255 173 122 / 0.05), transparent 70%);
+  }
+
+  .back-cover__header {
+    text-align: center;
+  }
+
+  /* ---- Lead ---- */
+
+  .back-cover__lead {
+    max-width: 44rem;
+    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  .back-cover__lead p {
+    margin: 0;
+    font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.1rem);
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .back-cover__lead p + p {
+    margin-top: 0.35em;
+  }
+
+  .back-cover__lead p:last-child {
+    color: var(--violet);
+  }
+
+  /* ---- Characters ---- */
+
+  .characters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1.25rem, 3vw, 2rem);
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
+  }
+
+  .character {
+    position: relative;
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.01));
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+  }
+
+  .character::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--violet), transparent);
+    opacity: 0.6;
+  }
+
+  .character:nth-child(2)::before {
+    background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  }
+
+  .character__epithets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .character__epithets li:not(:last-child)::after {
+    content: '·';
+    margin-inline: 0.65em;
+    color: var(--violet);
+  }
+
+  .character__name {
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .character p {
+    margin: 1rem 0 0;
+    color: var(--ink-soft);
+  }
+
+  /* ---- Story ---- */
+
+  .back-cover__story {
+    max-width: var(--measure);
+    margin: clamp(3.5rem, 8vw, 5.5rem) auto 0;
+  }
+
+  .back-cover__story p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .back-cover__story p + p {
+    margin-top: 1.4em;
+  }
+
+  .back-cover__story p:first-child::first-letter {
+    float: left;
+    margin: 0.08em 0.12em 0 0;
+    font-family: var(--font-display);
+    font-size: 3.6em;
+    font-weight: 200;
+    line-height: 0.8;
+    color: var(--violet);
+  }
+
+  /* ---- Facts ---- */
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1.5rem 2rem;
+    max-width: 56rem;
+    margin: clamp(3.5rem, 8vw, 5rem) auto 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .facts dt {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .facts dd {
+    margin: 0.4rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+</style>
