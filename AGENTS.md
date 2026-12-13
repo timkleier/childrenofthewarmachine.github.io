@@ -34,4 +34,5 @@ This site exists to help readers find and buy the books, so search visibility co
 - **Analytics** is Umami (cookieless, no consent banner), loaded in `BaseLayout` in production only. Every outbound "buy" link carries `data-umami-event="buy-click"` and a `data-umami-event-location`, so new ones must too. Don't add heavier trackers such as GA4.
 - **Social previews:** keep `public/og-image.jpg` at 1200×630. New pages can pass their own `image`.
 - **Crawling:** `@astrojs/sitemap` builds the sitemap automatically, and `public/robots.txt` points to it. Pages that shouldn't be indexed pass `noindex` to `BaseLayout`.
+- **Keywords:** `docs/keywords.md` holds the keyword research and content plan. Check it before writing new pages, and update it after new research.
 - **Content:** real, useful text beats keyword stuffing. Use the book's genre terms naturally (YA, military space opera, science fiction).
