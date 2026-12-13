@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { series, tricklighter } from '../data/books';
+---
+
+<BaseLayout
+  title={`Page not found | ${series.name}`}
+  description={`This page drifted out of orbit. Return to ${tricklighter.title}, Book One of ${series.name}.`}
+  noindex
+>
+  <main id="main" class="not-found">
+    <p class="eyebrow">404 &middot; Lost in the void</p>
+    <h1 class="section-title">This page drifted out of orbit</h1>
+    <a class="button" href="/">Back to {tricklighter.title}</a>
+  </main>
+</BaseLayout>
+
+<style>
+  :global(body) {
+    padding-bottom: 0;
+  }
+
+  .not-found {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.5rem;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--gutter);
+    text-align: center;
+  }
+
+  .not-found .section-title {
+    margin: 0;
+  }
+
+  .not-found .button {
+    margin-top: 1rem;
+  }
+</style>

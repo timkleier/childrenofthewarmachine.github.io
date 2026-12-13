@@ -1,0 +1,13 @@
+{
+  "name": "Children of the War Machine",
+  "short_name": "War Machine",
+  "description": "Tricklighter and the Children of the War Machine series by A.R. Swift.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070a1a",
+  "theme_color": "#070a1a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -4,45 +4,105 @@ import Hero from '../components/Hero.astro';
 import BackCover from '../components/BackCover.astro';
 import Reviews from '../components/Reviews.astro';
 import BuyBar from '../components/BuyBar.astro';
-import { series, tricklighter, rating } from '../data/books';
+import { series, tricklighter } from '../data/books';
 
-const title = `${tricklighter.title}: ${series.name}, Book One by ${series.author}`;
-const description = `${tricklighter.tagline.join(' ')} A young adult military space opera by ${series.author}.`;
+const siteUrl = new URL('/', Astro.site).href;
+const coverUrl = new URL(tricklighter.cover.src, Astro.site).href;
+
+const title = `${tricklighter.title} by ${series.author} | ${series.name}, Book 1`;
+const description = `${tricklighter.title} by ${series.author}, Book One of ${series.name}: a YA military space opera about a weaponized empath and the officer sent to control her.`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Book',
-  name: tricklighter.title,
-  alternateName: `${tricklighter.title}: ${series.name}`,
-  author: { '@type': 'Person', name: series.author },
-  isPartOf: { '@type': 'BookSeries', name: series.name },
-  position: tricklighter.number,
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      url: siteUrl,
+      name: series.name,
+      inLanguage: 'en-US',
+      publisher: { '@id': `${siteUrl}#author` },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${siteUrl}#webpage`,
+      url: siteUrl,
+      name: title,
+      description,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': `${siteUrl}#website` },
+      about: { '@id': `${siteUrl}#tricklighter` },
+      mainEntity: { '@id': `${siteUrl}#tricklighter` },
+      primaryImageOfPage: { '@type': 'ImageObject', url: coverUrl },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}#author`,
+      name: series.author,
+    },
+    {
+      '@type': 'BookSeries',
+      '@id': `${siteUrl}#series`,
+      name: series.name,
+      url: siteUrl,
+      author: { '@id': `${siteUrl}#author` },
+      hasPart: [{ '@id': `${siteUrl}#tricklighter` }],
+    },
+    {
+      '@type': 'Book',
+      '@id': `${siteUrl}#tricklighter`,
+      name: tricklighter.title,
+      alternateName: `${tricklighter.title}: ${series.name}`,
+      url: siteUrl,
+      description: tricklighter.tagline.join(' '),
+      image: coverUrl,
+      author: { '@id': `${siteUrl}#author` },
+      isPartOf: { '@id': `${siteUrl}#series` },
+      position: tricklighter.number,
+      genre: tricklighter.genre,
+      keywords: tricklighter.keywords.join(', '),
+      inLanguage: 'en-US',
+      audience: { '@type': 'PeopleAudience', suggestedMinAge: 13 },
+      character: tricklighter.characters.map((c) => ({ '@type': 'Person', name: c.name })),
+      sameAs: [tricklighter.buyUrl, tricklighter.goodreadsUrl],
+      workExample: {
+        '@type': 'Book',
+        '@id': `${siteUrl}#tricklighter-paperback`,
+        name: tricklighter.title,
+        bookFormat: `https://schema.org/${tricklighter.format}`,
+        isbn: tricklighter.isbn13,
+        numberOfPages: tricklighter.pages,
+        datePublished: tricklighter.published,
+        inLanguage: 'en-US',
+        author: { '@id': `${siteUrl}#author` },
+        publisher: { '@type': 'Organization', name: tricklighter.publisher },
+        url: tricklighter.buyUrl,
+      },
+    },
+  ],
+};
+
+const book = {
+  authors: [series.author],
   isbn: tricklighter.isbn13,
-  numberOfPages: tricklighter.pages,
-  datePublished: tricklighter.published,
-  publisher: { '@type': 'Organization', name: tricklighter.publisher },
-  genre: tricklighter.genre,
-  image: new URL('/og-image.jpg', Astro.site).href,
-  url: Astro.site?.href,
-  sameAs: tricklighter.buyUrl,
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: rating.value,
-    ratingCount: rating.count,
-    bestRating: 5,
-  },
+  releaseDate: tricklighter.published,
+  tags: [tricklighter.genre, ...tricklighter.keywords],
 };
 
 const year = new Date().getFullYear();
 ---
 
-<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} book={book} jsonLd={jsonLd}>
   <Hero />
   <main id="main">
     <BackCover />
     <Reviews />
   </main>
   <footer class="site-footer">
+    <nav aria-label="Find the book">
+      <a href={tricklighter.buyUrl} target="_blank" rel="noopener">Amazon</a>
+      <a href={tricklighter.goodreadsUrl} target="_blank" rel="noopener">Goodreads</a>
+    </nav>
     <p>&copy; {year} {series.author} &middot; {series.name}</p>
   </footer>
   <BuyBar />
@@ -53,6 +113,27 @@ const year = new Date().getFullYear();
     padding: 2.5rem var(--gutter) 3rem;
     border-top: 1px solid var(--line);
     text-align: center;
+  }
+
+  .site-footer nav {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .site-footer a {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .site-footer a:hover {
+    color: var(--violet);
   }
 
   .site-footer p {

@@ -3,42 +3,94 @@ import '@fontsource-variable/josefin-sans';
 import '@fontsource-variable/eb-garamond';
 import '../styles/global.css';
 
+interface BookMeta {
+  authors: string[];
+  isbn: string;
+  releaseDate: string;
+  tags: string[];
+}
+
 interface Props {
   title: string;
   description: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  book?: BookMeta;
+  noindex?: boolean;
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, image = '/og-image.jpg', jsonLd } = Astro.props;
+const {
+  title,
+  description,
+  image = '/og-image.jpg',
+  imageAlt = 'Cover of Tricklighter, Book One of Children of the War Machine by A.R. Swift',
+  imageWidth = 1200,
+  imageHeight = 630,
+  book,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" prefix={book ? 'og: https://ogp.me/ns# book: https://ogp.me/ns/book#' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+      )
+    }
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {book && <meta name="author" content={book.authors.join(', ')} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#070a1a" />
     <meta name="color-scheme" content="dark" />
 
-    <meta property="og:type" content="book" />
+    <meta property="og:type" content={book ? 'book' : 'website'} />
     <meta property="og:site_name" content="Children of the War Machine" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(imageWidth)} />
+    <meta property="og:image:height" content={String(imageHeight)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {
+      book && (
+        <>
+          {book.authors.map((author) => (
+            <meta property="book:author" content={author} />
+          ))}
+          <meta property="book:isbn" content={book.isbn} />
+          <meta property="book:release_date" content={book.releaseDate} />
+          {book.tags.map((tag) => (
+            <meta property="book:tag" content={tag} />
+          ))}
+        </>
+      )
+    }
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
